@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Verify Phone</title>
+<link rel="stylesheet" href="verify.css">
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Verify Phone</h2>
+
+  <input type="text" id="phone" placeholder="+255712345678">
+
+  <div id="recaptcha-container"></div>
+
+  <button id="send">Send Code</button>
+
+  <br><br>
+
+  <input type="text" id="code" placeholder="Enter OTP">
+
+  <button id="verify">Verify</button>
+</div>
+
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBWW5kT1GqpIGou84aOfmo3y0osUd7rRQ",
+  authDomain: "zchat-7b59a.firebaseapp.com",
+  projectId: "zchat-7b59a",
+  storageBucket: "zchat-7b59a.firebasestorage.app",
+  messagingSenderId: "391204652656",
+  appId: "1:391204652656:web:7c88d2bfb7ca2261ecd6b5"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// Recaptcha
+window.recaptchaVerifier = new RecaptchaVerifier(
+  auth,
+  "recaptcha-container",
+  {
+    size: "normal"
+  }
+);
+
+const appVerifier = window.recaptchaVerifier;
+
+
+// SEND OTP
+document.getElementById("send").onclick = () => {
+
+  const phone = document.getElementById("phone").value;
+
+  signInWithPhoneNumber(auth, phone, appVerifier)
+    .then((confirmationResult) => {
+
+      window.confirmationResult = confirmationResult;
+      alert("OTP sent!");
+
+    })
+    .catch((error) => {
+      alert(error.message);
+    });
+
+};
+
+
+// VERIFY OTP
+document.getElementById("verify").onclick = () => {
+
+  const code = document.getElementById("code").value;
+
+  window.confirmationResult.confirm(code)
+    .then(() => {
+      alert("Phone verified!");
+      window.location.href = "chat.html";
+    })
+    .catch(() => {
+      alert("Wrong code");
+    });
+
+};
+
+</script>
+
+</body>
+</html>
